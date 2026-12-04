@@ -1,0 +1,101 @@
+name: Build
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    name: Linux
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0 # Required by git describe
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsdl2-dev libsdl2-image-dev libpng-dev zip
+
+      - name: Build
+        run: make -C linux dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tamatool-linux
+          path: linux/tamatool-linux-*.zip
+          if-no-files-found: error
+
+  windows:
+    name: Windows (win${{ matrix.arch }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        arch: [64, 32]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0 # Required by git describe
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mingw-w64 zip
+
+      - name: Build
+        run: make -C windows dist WIN_ARCH=${{ matrix.arch }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tamatool-win${{ matrix.arch }}
+          path: windows/tamatool-win${{ matrix.arch }}-*.zip
+          if-no-files-found: error
+
+  mac:
+    name: macOS
+    # The bundled SDL2/libpng libraries are x86_64 only, so cross-compile for x86_64
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0 # Required by git describe
+
+      - name: Build
+        run: make -C mac dist CC="clang -arch x86_64"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tamatool-mac
+          path: mac/tamatool-mac-*.zip
+          if-no-files-found: error
+
+  release:
+    name: Release
+    # Publish the dist packages when a version tag is pushed
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: tamatool-*
+          merge-multiple: true
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --title "TamaTool $TAG" --verify-tag --generate-notes
+          gh release upload "$TAG" dist/*.zip --clobber
