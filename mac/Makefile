@@ -11,8 +11,6 @@ SDL_LIB = $(SDL_ROOT)/lib/libSDL2-2.0.0.dylib
 SDL_IMAGE_LIB = $(SDL_IMAGE_ROOT)/lib/libSDL2_image-2.0.0.dylib
 LIBPNG_LIB = $(SDL_IMAGE_ROOT)/lib/libpng16.16.dylib
 
-VERSION = $(shell git describe --tags --always --dirty)
-
 DIST_PATH = dist
 DIST_FILE = tamatool-mac-$(VERSION).zip
 
@@ -29,8 +27,6 @@ LDLIBS = -L$(SDL_ROOT)/lib -L$(SDL_IMAGE_ROOT)/lib -L$(LIBPNG_ROOT)/lib -lSDL2ma
 
 include ../src/common.mk
 
-BUILD_FOLDER = build
-
 OBJECTS := $(addprefix $(BUILD_FOLDER)/, $(OBJECTS))
 
 all: $(TARGET) $(ICON_FILE)
@@ -44,7 +40,8 @@ dist: all
 	@install -m 0644 $(SDL_LIB) $(DIST_PATH)/${APP_NAME}/Contents/MacOS
 	@install -m 0644 $(SDL_IMAGE_LIB) $(DIST_PATH)/${APP_NAME}/Contents/MacOS
 	@install -m 0644 $(LIBPNG_LIB) $(DIST_PATH)/${APP_NAME}/Contents/MacOS
-	@install -m 0644 $(PLIST_FILE) $(DIST_PATH)/${APP_NAME}/Contents
+	@sed -e 's/@APP_VERSION@/$(APP_VERSION)/g' -e 's/@VERSION_MAJOR@/$(VERSION_MAJOR)/g' -e 's/@VERSION_MINOR@/$(VERSION_MINOR)/g' $(PLIST_FILE) > $(DIST_PATH)/${APP_NAME}/Contents/$(PLIST_FILE)
+	@chmod 0644 $(DIST_PATH)/${APP_NAME}/Contents/$(PLIST_FILE)
 	@install -m 0644 $(ICON_FILE) $(DIST_PATH)/${APP_NAME}/Contents/Resources
 	@cp -a $(RES_PATH) $(DIST_PATH)/${APP_NAME}/Contents/MacOS
 	@rm -f $(DIST_FILE)

@@ -22,8 +22,6 @@ SDL_IMAGE_LIB = $(SDL_IMAGE_ROOT)/bin/SDL2_image.dll
 LIBPNG_LIB = $(SDL_IMAGE_ROOT)/bin/libpng16-16.dll
 ZLIB_LIB = $(SDL_IMAGE_ROOT)/bin/zlib1.dll
 
-VERSION = $(shell git describe --tags --always --dirty)
-
 DIST_PATH = dist
 DIST_FILE = tamatool-win$(WIN_ARCH)-$(VERSION).zip
 
@@ -33,8 +31,6 @@ CFLAGS += -I$(SDL_ROOT)/include/SDL2 -I$(SDL_IMAGE_ROOT)/include/SDL2 -I$(LIBPNG
 LDLIBS = -L$(SDL_ROOT)/lib -L$(SDL_IMAGE_ROOT)/lib -L$(LIBPNG_ROOT)/lib -lmingw32 -lSDL2main -lSDL2 -lSDL2_image -lpng16 -mwindows -mconsole
 
 include ../src/common.mk
-
-BUILD_FOLDER = build
 
 TARGET := $(TARGET).exe
 
@@ -73,9 +69,11 @@ clean-all: dist-clean clean
 $(BUILD_FOLDER):
 	@mkdir -p $(BUILD_FOLDER)/lib
 
+$(BUILD_FOLDER)/tamatool.res.o: $(BUILD_FOLDER)/version.stamp
+
 $(BUILD_FOLDER)/%.res.o : %.rc
 	@echo "[$@] ..."
-	@$(WINDRES) $< -O coff -o $@
+	@$(WINDRES) '-DAPP_VERSION=\"$(APP_VERSION)\"' -DVERSION_MAJOR=$(VERSION_MAJOR) -DVERSION_MINOR=$(VERSION_MINOR) $< -O coff -o $@
 
 $(BUILD_FOLDER)/%.o : ../src/%.c
 	@echo "[$@] ..."

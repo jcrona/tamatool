@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleGetInfoString</key>
-  <string>TamaTool 0.1</string>
+  <string>TamaTool @APP_VERSION@</string>
   <key>CFBundleExecutable</key>
   <string>tamatool.mac</string>
   <key>CFBundleIdentifier</key>
@@ -13,14 +13,14 @@
   <key>CFBundleIconFile</key>
   <string>tamatool.icns</string>
   <key>CFBundleShortVersionString</key>
-  <string>0.1</string>
+  <string>@VERSION_MAJOR@.@VERSION_MINOR@</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>IFMajorVersion</key>
-  <integer>0</integer>
+  <integer>@VERSION_MAJOR@</integer>
   <key>IFMinorVersion</key>
-  <integer>1</integer>
+  <integer>@VERSION_MINOR@</integer>
 </dict>
 </plist>

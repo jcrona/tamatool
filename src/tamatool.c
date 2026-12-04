@@ -44,7 +44,9 @@
 #include "mem_edit.h"
 
 #define APP_NAME			"TamaTool"
-#define APP_VERSION			"1.0" // Major, minor
+#ifndef APP_VERSION
+#define APP_VERSION			"unknown" // Provided by the build system (from the git tags)
+#endif
 #define COPYRIGHT_DATE			"2025"
 #define AUTHOR_NAME			"Jean-Christophe Rona"
 

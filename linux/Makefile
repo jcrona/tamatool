@@ -6,8 +6,6 @@ LD=$(GNU_PREFIX)ld
 DESKTOP_FILE = tamatool.desktop
 ICON_FILE = tamatool.png
 
-VERSION = $(shell git describe --tags --always --dirty)
-
 DIST_PATH = dist
 DIST_FILE = tamatool-linux-$(VERSION).zip
 
@@ -17,8 +15,6 @@ LDLIBS = -lSDL2 -lSDL2_image -lpng16
 CFLAGS += -Wall -I/usr/include/SDL2/
 
 include ../src/common.mk
-
-BUILD_FOLDER = build
 
 OBJECTS := $(addprefix $(BUILD_FOLDER)/, $(OBJECTS))
 
