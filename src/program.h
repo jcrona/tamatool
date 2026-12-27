@@ -28,6 +28,8 @@ typedef enum {
 	ROM_TYPE_P1 = 0,
 	ROM_TYPE_P2 = 1,
 	ROM_TYPE_ANGEL = 2,
+	ROM_TYPE_OCEAN = 3,
+	ROM_TYPE_GARDEN = 4,
 	ROM_TYPE_MAX
 } rom_type_t;
 

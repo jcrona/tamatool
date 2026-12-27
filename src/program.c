@@ -45,6 +45,8 @@ char *rom_type_str[ROM_TYPE_MAX] = {
 	[ROM_TYPE_P1] = "p1",
 	[ROM_TYPE_P2] = "p2",
 	[ROM_TYPE_ANGEL] = "angel",
+	[ROM_TYPE_OCEAN] = "ocean",
+	[ROM_TYPE_GARDEN] = "garden",
 };
 
 
@@ -308,6 +310,12 @@ rom_type_t program_detect_type(u12_t *program)
 
 		case 0x3CA006E6:
 			return ROM_TYPE_ANGEL;
+
+		case 0x0BECDC33:
+			return ROM_TYPE_OCEAN;
+
+		case 0x1F203FAB:
+			return ROM_TYPE_GARDEN;
 
 		default:
 			/* Default is Tamagotchi P1 */
